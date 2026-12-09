@@ -6,14 +6,13 @@ using Core.Vectors;
 using ScottPlot;
 using ScottPlot.Panels;
 using ScottPlot.Plottables;
-using ScottPlot.WPF;
 
 namespace ViewModels.PlotViewModels;
 
 // TODO: Добавить квадро дерево, без него отрисовка долгая
 public partial class SolutionPlotViewModel : ObservableObject
 {
-    private WpfPlot? _wpfPlot;
+    private IPlotControl? _plotControl;
     private ISolution? _solution;
     private ColorBar? _colorBar;
     private Heatmap? _heatmap;
@@ -27,16 +26,16 @@ public partial class SolutionPlotViewModel : ObservableObject
     [ObservableProperty] private bool _showColorMap = true;
     [ObservableProperty] private bool _showIsolines = false;
 
-    public void SetPlot(WpfPlot wpfPlot) => _wpfPlot = wpfPlot;
+    public void SetPlot(IPlotControl plotControl) => _plotControl = plotControl;
 
     public void SetSolution(ISolution solution) => _solution = solution;
 
     public void DrawSolution()
     {
-        if (_wpfPlot is null || _solution is null)
+        if (_plotControl is null || _solution is null)
             return;
 
-        _wpfPlot.Plot.Clear();
+        _plotControl.Plot.Clear();
 
         _heatmap = null;
         _colorBar = null;
@@ -47,40 +46,43 @@ public partial class SolutionPlotViewModel : ObservableObject
         ComputeIsolines();
         DrawIsolines();
 
-        _wpfPlot.DrawElements(_solution.Mesh, null);
+        // Убедитесь, что метод расширения DrawElements также принимает IPlotControl или Plot
+        _plotControl.DrawElements(_solution.Mesh, null);
 
-        _wpfPlot.Plot.Axes.AutoScale();
-        _wpfPlot.Refresh();
+        _plotControl.Plot.Axes.AutoScale();
+        _plotControl.Refresh();
     }
 
     partial void OnShowColorMapChanged(bool value)
     {
-        if (_wpfPlot is null || _heatmap is null)
+        if (_plotControl is null || _heatmap is null)
             return;
 
-        _heatmap?.IsVisible = value;
-        _colorBar?.IsVisible = value;
-        _wpfPlot.Refresh();
+        _heatmap.IsVisible = value;
+        if (_colorBar is not null)
+            _colorBar.IsVisible = value;
+
+        _plotControl.Refresh();
     }
 
     partial void OnShowIsolinesChanged(bool value)
     {
-        if (_wpfPlot is null || _isolineLines is null)
+        if (_plotControl is null || _isolineLines is null)
             return;
 
         foreach (var line in _isolineLines)
             line.IsVisible = value;
 
-        _wpfPlot.Refresh();
+        _plotControl.Refresh();
     }
 
     partial void OnIsolineLevelCountChanged(int value)
     {
-        if (_wpfPlot is null || _solution is null || _isolineLines is null)
+        if (_plotControl is null || _solution is null || _isolineLines is null)
             return;
 
         foreach (var line in _isolineLines)
-            _wpfPlot.Plot.Remove(line);
+            _plotControl.Plot.Remove(line);
 
         _isolineLines = null;
         _isolineSegments = null;
@@ -88,35 +90,35 @@ public partial class SolutionPlotViewModel : ObservableObject
         ComputeIsolines();
         DrawIsolines();
 
-        _wpfPlot.Refresh();
+        _plotControl.Refresh();
     }
 
     private void DrawColorMap()
     {
-        if (_wpfPlot is null || _solution is null)
+        if (_plotControl is null || _solution is null)
             return;
 
         if (_colorBar is not null)
         {
-            _wpfPlot.Plot.Axes.Remove(_colorBar);
+            _plotControl.Plot.Axes.Remove(_colorBar);
             _colorBar = null;
         }
 
         if (_heatmap is not null)
         {
-            _wpfPlot.Plot.Remove(_heatmap);
+            _plotControl.Plot.Remove(_heatmap);
             _heatmap = null;
         }
 
         var heatMapData = CreateHeatMap(GridSize);
-        _heatmap = _wpfPlot.Plot.Add.Heatmap(heatMapData.HeatMap);
+        _heatmap = _plotControl.Plot.Add.Heatmap(heatMapData.HeatMap);
         _heatmap.Extent = new CoordinateRect(
             heatMapData.Min.X,
             heatMapData.Max.X,
             heatMapData.Min.Y,
             heatMapData.Max.Y);
         _heatmap.Colormap = new ScottPlot.Colormaps.Turbo();
-        _colorBar = _wpfPlot.Plot.Add.ColorBar(_heatmap);
+        _colorBar = _plotControl.Plot.Add.ColorBar(_heatmap);
 
         _heatmap.IsVisible = ShowColorMap;
         _colorBar.IsVisible = ShowColorMap;
@@ -124,14 +126,14 @@ public partial class SolutionPlotViewModel : ObservableObject
 
     private void DrawIsolines()
     {
-        if (_wpfPlot is null || _solution is null || _isolineSegments is null)
+        if (_plotControl is null || _solution is null || _isolineSegments is null)
             return;
 
         _isolineLines = new(_isolineSegments.Count);
 
         foreach (var segment in _isolineSegments)
         {
-            var line = _wpfPlot.Plot.Add.Line(
+            var line = _plotControl.Plot.Add.Line(
                 segment.From.X, segment.From.Y,
                 segment.To.X, segment.To.Y);
 

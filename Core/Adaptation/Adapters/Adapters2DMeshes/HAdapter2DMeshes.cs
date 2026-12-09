@@ -45,7 +45,7 @@ public class HAdapter2DMeshes : IAdapter
     /// <returns>Сетка после адаптации.</returns>
     public IFiniteElementMesh Adapt()
     {
-        var errors = CalculationErrorStrategy.ComputeError(Problem.Solution);
+        var errors = CalculationErrorStrategy.ComputeError(Problem.Solution!);
         var splits = SplitStrategy.GetDistribution(errors);
 
         var countVertices = Problem.Mesh.Vertex.Length;

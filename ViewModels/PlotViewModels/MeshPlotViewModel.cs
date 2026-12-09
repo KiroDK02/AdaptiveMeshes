@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Core.FEM;
 using ScottPlot;
-using ScottPlot.WPF;
 using ViewModels.MaterialViewModels;
 
 namespace ViewModels.PlotViewModels;

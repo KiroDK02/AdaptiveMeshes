@@ -38,12 +38,11 @@ public partial class ErrorCalculationViewModel : ObservableObject
     {
         if (!IsErrorValueNaN
             || _currentSolution is null
-            || SelectedOtherProblem is null
+            || SelectedOtherProblem?.CurrentProblem?.Solution is not { } otherSolution
             || !SelectedOtherProblem.ProblemSolved)
             return;
 
-        ErrorValue = await Task.Run(() =>
-            _currentSolution.CalcErrorFrom(SelectedOtherProblem!.CurrentProblem!.Solution!.Value));
+        ErrorValue = await Task.Run<double>(() => _currentSolution.CalcErrorFrom(p => otherSolution.Value(p)));
     }
 
     [RelayCommand]

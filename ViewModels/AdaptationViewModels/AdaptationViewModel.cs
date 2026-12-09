@@ -21,10 +21,11 @@ public partial class AdaptationViewModel : ObservableObject
 
     public DistributionScaleViewModel? ActiveScale => DistributionScalesViewModel.ActiveScale;
     
-    [ObservableProperty] private CalculationErrorStrategyType _calculationErrorStrategy = 
+    [ObservableProperty] private Core.Adaptation.CalculationErrorStrategies.CalculationErrorStrategyType _calculationErrorStrategy = 
         CalculationErrorStrategyType.AverageFlowDifference;
 
-    [ObservableProperty] private AdaptationType _adaptationType = AdaptationType.HAdaptation;
+    [ObservableProperty] private Core.Adaptation.Adapters.AdaptationType _adaptationType = 
+        Core.Adaptation.Adapters.AdaptationType.HAdaptation;
     
     public async Task<IFiniteElementMesh> ExecuteAdaptationAsync(IProblem problem)
     {

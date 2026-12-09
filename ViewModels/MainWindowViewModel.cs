@@ -15,9 +15,10 @@ public partial class MainWindowViewModel : ObservableObject
     public MainWindowViewModel(
         IWindowService windowService,
         IScriptCompiler scriptCompiler,
-        IProblemFactory problemFactory)
+        IProblemFactory problemFactory,
+        IFileDialog fileDialog)
     {
         MeshPlotViewModel = new();
-        ProblemsEditorViewModel = new(MeshPlotViewModel, scriptCompiler, problemFactory, windowService);
+        ProblemsEditorViewModel = new(MeshPlotViewModel, scriptCompiler, problemFactory, windowService, fileDialog);
     }
 }

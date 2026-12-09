@@ -27,19 +27,21 @@ public partial class ProblemsEditorViewModel : ObservableObject
     private readonly MeshPlotViewModel _meshPlot;
     private readonly IScriptCompiler _scriptCompiler;
     private readonly IProblemFactory _problemFactory;
-
     private readonly IWindowService _windowService;
+    private readonly IFileDialog _fileDialog;
 
     public ProblemsEditorViewModel(
         MeshPlotViewModel meshPlot,
         IScriptCompiler scriptCompiler,
         IProblemFactory problemFactory,
-        IWindowService windowService)
+        IWindowService windowService,
+        IFileDialog fileDialog)
     {
         _meshPlot = meshPlot;
         _scriptCompiler = scriptCompiler;
         _problemFactory = problemFactory;
         _windowService = windowService;
+        _fileDialog = fileDialog;
     }
 
     [RelayCommand]
@@ -62,17 +64,14 @@ public partial class ProblemsEditorViewModel : ObservableObject
     [RelayCommand]
     private async Task LoadProblemFromFileAsync()
     {
-        var openFileDialog = new OpenFileDialog()
-        {
-            Title = "Загрузить проблему",
-            Filter = "JSON файл (*.json)|*.json",
-            Multiselect = false
-        };
+        var fileName = await _fileDialog.OpenFileAsync(
+            title: "Загрузить проблему",
+            new FileDialogFilter("JSON файл", "json"));
 
-        if (openFileDialog.ShowDialog() != true)
+        if (fileName is null)
             return;
 
-        var json = await File.ReadAllTextAsync(openFileDialog.FileName);
+        var json = await File.ReadAllTextAsync(fileName);
         var problemDto = JsonConvert.DeserializeObject<ProblemDto>(json);
 
         if (problemDto is null)
@@ -87,9 +86,9 @@ public partial class ProblemsEditorViewModel : ObservableObject
         var adaptation = new AdaptationViewModel();
         adaptation.LoadFromDto(problemDto.AdaptationDto);
 
-        var meshViewModel = new MeshViewModel(_meshPlot, materials);
+        var meshViewModel = new MeshViewModel(_meshPlot, materials, _fileDialog);
         meshViewModel.LoadFromDto(problemDto.MeshDto);
-        
+    
         AddNewProblem(
             materials,
             problemDto.SelectedProblemType,
@@ -98,8 +97,11 @@ public partial class ProblemsEditorViewModel : ObservableObject
 
         var addedProblem = Problems.LastOrDefault();
 
-        addedProblem?.Adaptation = adaptation;
-        addedProblem?.SolutionPoints = solutionPoints;
+        if (addedProblem is not null)
+        {
+            addedProblem.Adaptation = adaptation;
+            addedProblem.SolutionPoints = solutionPoints;
+        }
     }
 
     private void AddNewProblem(
@@ -113,6 +115,7 @@ public partial class ProblemsEditorViewModel : ObservableObject
             _scriptCompiler,
             _problemFactory,
             _windowService,
+            _fileDialog,
             Problems,
             materials,
             meshViewModel)
