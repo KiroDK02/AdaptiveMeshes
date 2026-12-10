@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:adaptationVms="using:ViewModels.AdaptationViewModels"
+             xmlns:adaptationViews="using:ViewAvalonia.UserControls.AdaptationUserControls"
+             xmlns:converters="using:ViewAvalonia.Converters"
+             mc:Ignorable="d"
+             x:Class="ViewAvalonia.UserControls.AdaptationUserControls.AdaptationView"
+             x:DataType="adaptationVms:AdaptationViewModel">
+    <UserControl.Resources>
+        <converters:EnumDescriptionConverter x:Key="EnumDescriptionConverter" />
+    </UserControl.Resources>
+
+    <Expander Header="Адаптация"
+              IsExpanded="False">
+        <StackPanel Margin="10,5,0,5">
+
+            <TextBlock Text="Стратегия вычисления ошибки"
+                       Margin="0,0,0,3" />
+
+            <ComboBox ItemsSource="{x:Static adaptationVms:CalculationErrorStrategyTypeHelper.Values}"
+                      SelectedItem="{Binding CalculationErrorStrategy}"
+                      Margin="0,0,0,8">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <TextBlock Text="Тип адаптации"
+                       Margin="0,0,0,3" />
+
+            <ComboBox ItemsSource="{x:Static adaptationVms:AdaptationTypeHelper.Values}"
+                      SelectedItem="{Binding AdaptationType}"
+                      Margin="0,0,0,8" />
+
+            <adaptationViews:DistributionScalesView
+                DataContext="{Binding DistributionScalesViewModel}" />
+
+        </StackPanel>
+    </Expander>
+</UserControl>

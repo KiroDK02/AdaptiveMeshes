@@ -1,5 +1,4 @@
 using System;
-using System.Text;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Core.FEM;
@@ -13,7 +12,7 @@ namespace ViewModels.MaterialViewModels;
 public partial class MaterialViewModel : ObservableObject
 {
     [ObservableProperty] private string name = "";
-    [ObservableProperty] private MaterialType selectedType;
+    [ObservableProperty] private Core.FEM.MaterialType selectedType;
     [ObservableProperty] private Color selectedColor = Color.Gray(100);
     
     [ObservableProperty] private string lambdaBody = "0";

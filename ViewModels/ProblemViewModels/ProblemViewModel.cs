@@ -12,7 +12,6 @@ using DataTransferObjects;
 using Services.ProblemFactories.Interfaces;
 using Services.ScriptCompilers.Interfaces;
 using ViewModels.MaterialViewModels;
-using Microsoft.Win32;
 using Newtonsoft.Json;
 using Services.WindowServices;
 using ViewModels.AdaptationViewModels;
@@ -32,14 +31,15 @@ public partial class ProblemViewModel : ObservableObject
     public ObservableCollection<ProblemViewModel> AllProblems { get; }
 
     public bool ProblemSolved => CurrentProblem?.Solution is not null;
-    
+
     [ObservableProperty] private string _problemName = "default";
-    [ObservableProperty] private ProblemType _selectedProblemType;
+    [ObservableProperty] private Core.Problems.ProblemType _selectedProblemType;
     [ObservableProperty] private IProblem? _currentProblem;
 
     private readonly IScriptCompiler _compiler;
     private readonly IProblemFactory _problemFactory;
     private readonly IWindowService _windowService;
+    private readonly IFileDialog _fileDialog;
 
     private IDictionary<string, IMaterial>? _materials;
 
@@ -48,6 +48,7 @@ public partial class ProblemViewModel : ObservableObject
         IScriptCompiler compiler,
         IProblemFactory problemFactory,
         IWindowService windowService,
+        IFileDialog fileDialog,
         ObservableCollection<ProblemViewModel> allProblems,
         MaterialsViewModel materials,
         MeshViewModel? meshViewModel = null)
@@ -58,8 +59,9 @@ public partial class ProblemViewModel : ObservableObject
         _compiler = compiler;
         _problemFactory = problemFactory;
         _windowService = windowService;
+        _fileDialog = fileDialog;
 
-        MeshViewModel = meshViewModel ?? new(MeshPlot, Materials);
+        MeshViewModel = meshViewModel ?? new(MeshPlot, Materials, fileDialog);
         ErrorCalculation = new(AllProblems, compiler);
     }
 
@@ -67,21 +69,21 @@ public partial class ProblemViewModel : ObservableObject
     {
         ProblemName = this.ProblemName,
         SelectedProblemType = this.SelectedProblemType,
-        
-        Materials = [..Materials.Materials.Select(m => m.ToMaterialDto())],
-        
-        Points = [..SolutionPoints.Points.Select(p => p.ToPointDto())],
-        
+
+        Materials = [.. Materials.Materials.Select(m => m.ToMaterialDto())],
+
+        Points = [.. SolutionPoints.Points.Select(p => p.ToPointDto())],
+
         AdaptationDto = Adaptation.ToAdaptationDto(),
         MeshDto = MeshViewModel.ToMeshDto()
     };
-    
+
     [RelayCommand]
     private async Task BuildProblemAsync()
     {
         if (MeshViewModel.Mesh is null)
             return;
-        
+
         _materials = await Materials.BuildMaterialsAsync(_compiler);
 
         CurrentProblem = _problemFactory.CreateProblem(
@@ -90,7 +92,7 @@ public partial class ProblemViewModel : ObservableObject
             MeshViewModel.Mesh);
 
         CurrentProblem.Prepare();
-        
+
         MeshViewModel.NotifyNumberDofsChanged();
     }
 
@@ -99,13 +101,13 @@ public partial class ProblemViewModel : ObservableObject
     {
         if (CurrentProblem is not null && ProblemSolved)
             return;
-        
+
         if (CurrentProblem is null)
             await BuildProblemAsync();
-        
+
         CurrentProblem?.Solve();
         OnPropertyChanged(nameof(ProblemSolved));
-        
+
         SolutionPlot.SetSolution(CurrentProblem?.Solution!);
         SolutionPoints.SetSolution(CurrentProblem?.Solution!);
         ErrorCalculation.SetCurrentSolution(CurrentProblem?.Solution!);
@@ -116,7 +118,7 @@ public partial class ProblemViewModel : ObservableObject
     {
         if (CurrentProblem is null)
             return;
-        
+
         CurrentProblem.Solution = null;
         OnPropertyChanged(nameof(ProblemSolved));
     }
@@ -125,7 +127,7 @@ public partial class ProblemViewModel : ObservableObject
     private async Task AdaptMeshAsync()
     {
         await SolveProblemAsync();
-        
+
         var adaptedMesh = await Adaptation.ExecuteAdaptationAsync(CurrentProblem!);
 
         var directoryName = Path.GetDirectoryName(MeshViewModel.MeshFilePath);
@@ -134,25 +136,26 @@ public partial class ProblemViewModel : ObservableObject
 
         var newMeshFile =
             $@"{directoryName}\{fileName}{Adaptation.AdaptationType}{Adaptation.CalculationErrorStrategy}{extension}";
-        
+
         var newProblemVm = new ProblemViewModel(
             MeshPlot,
             _compiler,
             _problemFactory,
             _windowService,
+            _fileDialog,
             AllProblems,
             Materials)
         {
             SelectedProblemType = this.SelectedProblemType,
             ProblemName = $"{ProblemName} - Adapted",
-            MeshViewModel = new(MeshPlot, Materials)
+            MeshViewModel = new(MeshPlot, Materials, _fileDialog)
             {
                 MeshFilePath = newMeshFile,
                 LoaderType = this.MeshViewModel.LoaderType,
                 Mesh = adaptedMesh
             },
         };
-        
+
         AllProblems.Add(newProblemVm);
     }
 
@@ -170,18 +173,17 @@ public partial class ProblemViewModel : ObservableObject
     [RelayCommand]
     private async Task SaveProblemToFileAsync()
     {
-        var saveFileDialog = new SaveFileDialog()
-        {
-            Title = "Сохранить проблему",
-            Filter = "JSON файл (*.json)|*.json"
-        };
+        var fileName = await _fileDialog.SaveFileAsync(
+            title: "Сохранить проблему",
+            defaultExtension: "json",
+            new FileDialogFilter("JSON файл", "json"));
 
-        if (saveFileDialog.ShowDialog() != true)
+        if (fileName is null)
             return;
 
         var problemDto = ToProblemDto();
         var json = JsonConvert.SerializeObject(problemDto, Formatting.Indented);
-        await File.WriteAllTextAsync(saveFileDialog.FileName, json);
+        await File.WriteAllTextAsync(fileName, json);
     }
 }
 

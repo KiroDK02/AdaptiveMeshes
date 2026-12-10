@@ -1,12 +1,12 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Core.FEM;
-using Microsoft.Win32;
 using Services.MeshLoaders;
 using System;
 using System.IO;
 using System.Threading.Tasks;
 using DataTransferObjects;
+using Services.WindowServices;
 using ViewModels.MaterialViewModels;
 using ViewModels.PlotViewModels;
 
@@ -15,7 +15,7 @@ namespace ViewModels.ProblemViewModels;
 public partial class MeshViewModel : ObservableObject
 {
     [ObservableProperty] private string _meshFilePath = string.Empty;
-    [ObservableProperty] private MeshLoaderType _loaderType = MeshLoaderType.Kiro2D;
+    [ObservableProperty] private Services.MeshLoaders.MeshLoaderType _loaderType = MeshLoaderType.Kiro2D;
     
     public int? NumberDofs => Mesh?.NumberOfDOFs;
     
@@ -29,10 +29,13 @@ public partial class MeshViewModel : ObservableObject
 
     private readonly MaterialsViewModel _materials;
 
-    public MeshViewModel(MeshPlotViewModel meshPlot, MaterialsViewModel materials)
+    private readonly IFileDialog _fileDialog;
+
+    public MeshViewModel(MeshPlotViewModel meshPlot, MaterialsViewModel materials, IFileDialog fileDialog)
     {
         MeshPlot = meshPlot;
         _materials = materials;
+        _fileDialog = fileDialog;
     }
 
     public MeshDto ToMeshDto() => new()
@@ -77,18 +80,16 @@ public partial class MeshViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void SelectMeshFile()
+    private async Task SelectMeshFile()
     {
-        var openFileDialog = new OpenFileDialog()
-        {
-            Title = "Выберите файл сетки",
-            Filter = "Текстовый файл сетки (*.txt)|*.txt",
-            Multiselect = false
-        };
+        var filePath = await _fileDialog.OpenFileAsync(
+            title: "Выберите файл сетки",
+            new FileDialogFilter("Текстовый файл сетки", "txt"));
 
-        if (openFileDialog.ShowDialog() == true)
-            MeshFilePath = openFileDialog.FileName;
+        if (filePath is null)
+            return;
 
+        MeshFilePath = filePath;
         MeshChanged = true;
     }
 
@@ -108,16 +109,14 @@ public partial class MeshViewModel : ObservableObject
         if (Mesh is null)
             return;
 
-        var saveFileDialog = new SaveFileDialog()
-        {
-            Title = "Выберите файл для сохранения сетки",
-            Filter = "Текстовый файл (*.txt)|*.txt"
-        };
+        var fileName = await _fileDialog.SaveFileAsync(
+            title: "Выберите файл для сохранения сетки",
+            defaultExtension: "txt",
+            new FileDialogFilter("Текстовый файл", "txt"));
 
-        if (saveFileDialog.ShowDialog() != true)
+        if (fileName is null)
             return;
 
-        var fileName = saveFileDialog.FileName;
         var meshLoader = _meshLoaderFactory.MeshLoaderKiro2D;
 
         MeshFilePath = fileName;

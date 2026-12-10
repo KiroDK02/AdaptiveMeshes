@@ -1,0 +1,33 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:ViewModels.PlotViewModels"
+        xmlns:scottPlot="using:ScottPlot.Avalonia"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="1200"
+        x:Class="ViewAvalonia.Views.SolutionWindow"
+        x:DataType="vm:SolutionPlotViewModel"
+        Title="Окно решения"
+        Height="1200" Width="800">
+    <Grid RowDefinitions="Auto,*">
+
+        <StackPanel Grid.Row="0"
+                    Orientation="Horizontal"
+                    Margin="5">
+            <TextBlock Text="Качество градиента: "
+                       VerticalAlignment="Center" />
+            <TextBox Text="{Binding GridSize, Mode=OneWay}"
+                     IsReadOnly="True"
+                     Margin="10,0,0,0" />
+            <CheckBox Content="Изолинии"
+                      IsChecked="{Binding ShowIsolines}"
+                      Margin="10,0,0,0" />
+            <CheckBox Content="Цветовой градиент"
+                      IsChecked="{Binding ShowColorMap}"
+                      Margin="10,0,0,0" />
+        </StackPanel>
+
+        <scottPlot:AvaPlot Grid.Row="1"
+                           x:Name="SolutionPlot" />
+    </Grid>
+</Window>

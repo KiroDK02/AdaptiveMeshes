@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ViewModels.ProblemViewModels"
+             xmlns:problemUserControls="using:ViewAvalonia.UserControls.ProblemUserControls"
+             mc:Ignorable="d"
+             x:Class="ViewAvalonia.UserControls.ProblemUserControls.ProblemsEditorPanel"
+             x:DataType="vm:ProblemsEditorViewModel">
+
+    <!-- Прокрутка всей панели: раскрытые Expander'ы больше не уезжают за окно -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <Expander Header="Проблемы"
+                  Margin="5"
+                  IsExpanded="True">
+            <DockPanel Margin="5">
+                <Grid RowDefinitions="Auto,Auto,Auto">
+
+                    <UniformGrid Grid.Row="0"
+                                 Columns="2">
+                        <Button Content="Добавить проблему"
+                                Command="{Binding AddNewProblemCommand}"
+                                Margin="0,0,2,0" />
+                        <Button Content="Удалить выбранную проблему"
+                                Command="{Binding RemoveProblemCommand}"
+                                CommandParameter="{Binding SelectedProblem}"
+                                IsEnabled="{Binding SelectedProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </UniformGrid>
+
+                    <Button Grid.Row="1"
+                            Content="Загрузить проблему"
+                            Command="{Binding LoadProblemFromFileCommand}"
+                            Margin="0,4,0,5" />
+
+                    <ListBox Grid.Row="2"
+                             ItemsSource="{Binding Problems}"
+                             SelectedItem="{Binding SelectedProblem}"
+                             BorderThickness="1"
+                             BorderBrush="Gray"
+                             ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                             MinHeight="150">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ProblemViewModel">
+                                <problemUserControls:ProblemView />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </DockPanel>
+        </Expander>
+    </ScrollViewer>
+</UserControl>
