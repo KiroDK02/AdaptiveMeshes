@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:adaptationVms="using:ViewModels.AdaptationViewModels"
+             mc:Ignorable="d"
+             x:Class="ViewAvalonia.UserControls.AdaptationUserControls.DistributionScaleView"
+             x:DataType="adaptationVms:DistributionScaleViewModel">
+
+    <Expander Margin="0,2"
+              IsExpanded="False">
+        <Expander.Header>
+            <StackPanel Orientation="Horizontal">
+                <TextBox Text="{Binding Name, Mode=TwoWay}"
+                         MinWidth="120"
+                         Margin="0,0,8,0" />
+                <!-- Команда лежит в DataContext родительского ItemsControl (DistributionScalesViewModel),
+                     поэтому здесь ReflectionBinding: в compiled-привязке DataContext имеет тип object. -->
+                <Button Content="Сделать активной"
+                        Command="{ReflectionBinding $parent[ItemsControl].DataContext.SetActiveScaleCommand}"
+                        CommandParameter="{Binding}" />
+            </StackPanel>
+        </Expander.Header>
+
+        <StackPanel Margin="10,5,0,5">
+            <Grid ColumnDefinitions="*,10,*"
+                  Margin="0,0,0,3">
+                <TextBlock Grid.Column="0" Text="Доля от минимума" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="Шкала" HorizontalAlignment="Center" />
+            </Grid>
+
+            <ItemsControl ItemsSource="{Binding Segments}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="adaptationVms:DistributionSegmentViewModel">
+                        <Grid ColumnDefinitions="*,10,*"
+                              Margin="0,2">
+                            <TextBox Grid.Column="0"
+                                     Text="{Binding DistanceFromMin, Mode=TwoWay}" />
+
+                            <TextBox Grid.Column="2"
+                                     Text="{Binding Scale, Mode=TwoWay}"
+                                     IsVisible="{Binding Scale, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <UniformGrid Rows="1" Columns="3">
+                <Button Content="Добавить сегмент"
+                        Command="{Binding AddNewSegmentCommand}"
+                        Margin="0,0,5,0" />
+                <Button Content="Удалить сегмент"
+                        Command="{Binding RemoveLastSegmentCommand}"
+                        Margin="0,0,5,0" />
+                <Button Content="Удалить шкалу"
+                        Command="{ReflectionBinding $parent[ItemsControl].DataContext.RemoveScaleCommand}"
+                        CommandParameter="{Binding}" />
+            </UniformGrid>
+        </StackPanel>
+    </Expander>
+
+</UserControl>

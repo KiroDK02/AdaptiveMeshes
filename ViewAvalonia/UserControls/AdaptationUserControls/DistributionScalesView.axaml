@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:adaptationVms="using:ViewModels.AdaptationViewModels"
+             xmlns:adaptationViews="using:ViewAvalonia.UserControls.AdaptationUserControls"
+             mc:Ignorable="d"
+             x:Class="ViewAvalonia.UserControls.AdaptationUserControls.DistributionScalesView"
+             x:DataType="adaptationVms:DistributionScalesViewModel">
+
+    <Expander IsExpanded="False">
+
+        <Expander.Header>
+            <TextBlock>
+                <Run Text="Шкалы (активная: " />
+                <Run Text="{Binding ActiveScale.Name, FallbackValue='нет активной', TargetNullValue='нет активной'}" />
+                <Run Text=")" />
+            </TextBlock>
+        </Expander.Header>
+
+        <StackPanel Margin="10,5,0,5">
+
+            <ItemsControl ItemsSource="{Binding Scales}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="adaptationVms:DistributionScaleViewModel">
+                        <adaptationViews:DistributionScaleView DataContext="{Binding}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Button Content="Добавить шкалу"
+                    Command="{Binding AddScaleCommand}"
+                    HorizontalAlignment="Left"
+                    Margin="0,8,0,0" />
+
+        </StackPanel>
+    </Expander>
+</UserControl>

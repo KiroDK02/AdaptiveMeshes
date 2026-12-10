@@ -1,8 +1,12 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using ViewAvalonia.ViewModels;
+using Services.ProblemFactories;
+using Services.ScriptCompilers;
+using ViewAvalonia.Services;
 using ViewAvalonia.Views;
+using ViewModels;
 
 namespace ViewAvalonia;
 
@@ -17,10 +21,22 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow
-            {
-                DataContext = new MainViewModel(),
-            };
+            var culture = new CultureInfo("en-US");
+            CultureInfo.DefaultThreadCurrentCulture = culture;
+            CultureInfo.CurrentCulture = culture;
+
+            var windowService = new AvaloniaWindowService();
+            var fileDialog = new AvaloniaFileDialogService(() => desktop.MainWindow);
+            var compiler = new CSharpScriptingCompiler();
+            var problemFactory = new ProblemFactory();
+
+            var mainVm = new MainWindowViewModel(
+                windowService,
+                compiler,
+                problemFactory,
+                fileDialog);
+
+            desktop.MainWindow = new MainWindow(mainVm);
         }
 
         base.OnFrameworkInitializationCompleted();

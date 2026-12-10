@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ViewModels.MaterialViewModels"
+             xmlns:converters="using:ViewAvalonia.Converters"
+             mc:Ignorable="d"
+             x:Class="ViewAvalonia.UserControls.MaterialsUserControls.MaterialView"
+             x:DataType="vm:MaterialViewModel">
+    <UserControl.Resources>
+        <converters:ScottPlotColorConverter x:Key="ColorConverter" />
+    </UserControl.Resources>
+
+    <Expander Header="{Binding Name}"
+              Margin="0,0,0,5"
+              IsExpanded="False">
+        <StackPanel Margin="5">
+            <TextBox Text="{Binding Name, Mode=TwoWay}"
+                     Margin="0,0,0,10" />
+            <StackPanel Orientation="Horizontal"
+                        Margin="0,0,0,5">
+                <TextBlock Text="Тип: "
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,0" />
+                <ComboBox SelectedItem="{Binding SelectedType, Mode=TwoWay}"
+                          ItemsSource="{x:Static vm:MaterialTypeHelper.Values}" />
+
+                <TextBlock Text="Цвет: "
+                           Margin="10,0,10,0"
+                           VerticalAlignment="Center" />
+                <ColorPicker Color="{Binding SelectedColor, Mode=TwoWay, Converter={StaticResource ColorConverter}}"
+                             Width="100" Height="25" />
+            </StackPanel>
+
+            <Expander Header="Lambda"
+                      IsVisible="{Binding IsVolume}">
+                <TextBox Text="{Binding LambdaBody}"
+                         AcceptsReturn="True"
+                         MinHeight="60" />
+            </Expander>
+
+            <Expander Header="Sigma"
+                      IsVisible="{Binding IsVolume}">
+                <TextBox Text="{Binding SigmaBody}"
+                         AcceptsReturn="True"
+                         MinHeight="60" />
+            </Expander>
+
+            <Expander Header="F"
+                      IsVisible="{Binding IsVolume}">
+                <TextBox Text="{Binding FBody}"
+                         AcceptsReturn="True"
+                         MinHeight="60" />
+            </Expander>
+
+            <Expander Header="Ug (Fixed value)"
+                      IsVisible="{Binding Is1}">
+                <TextBox Text="{Binding UgBody}"
+                         AcceptsReturn="True"
+                         MinHeight="60" />
+            </Expander>
+
+            <Expander Header="Thetta (Fixed flow value)"
+                      IsVisible="{Binding Is2}">
+                <TextBox Text="{Binding ThettaBody}"
+                         AcceptsReturn="True"
+                         MinHeight="60" />
+            </Expander>
+        </StackPanel>
+    </Expander>
+</UserControl>

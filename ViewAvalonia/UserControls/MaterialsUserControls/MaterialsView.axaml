@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ViewModels.MaterialViewModels"
+             xmlns:materialsUserControls="using:ViewAvalonia.UserControls.MaterialsUserControls"
+             mc:Ignorable="d"
+             x:Class="ViewAvalonia.UserControls.MaterialsUserControls.MaterialsView"
+             x:DataType="vm:MaterialsViewModel">
+
+    <Expander Header="Материалы"
+              IsExpanded="False">
+        <Grid RowDefinitions="Auto,*"
+              Margin="5">
+
+            <UniformGrid Grid.Row="0"
+                         Columns="2"
+                         Margin="0,0,0,5">
+                <Button Content="Добавить материал"
+                        Command="{Binding AddMaterialCommand}"
+                        Margin="0,0,5,0" />
+                <Button Content="Удалить выбранный материал"
+                        Command="{Binding RemoveMaterialCommand}"
+                        IsEnabled="{Binding SelectedMaterial, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </UniformGrid>
+
+            <ListBox Grid.Row="1"
+                     ItemsSource="{Binding Materials}"
+                     SelectedItem="{Binding SelectedMaterial, Mode=TwoWay}"
+                     BorderThickness="1"
+                     BorderBrush="Gray"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     MinHeight="150"
+                     MaxHeight="400">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MaterialViewModel">
+                        <materialsUserControls:MaterialView />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+    </Expander>
+</UserControl>
