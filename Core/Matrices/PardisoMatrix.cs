@@ -131,10 +131,7 @@ public class PardisoMatrix : IMatrix, IPardisoMatrix<double>
         ia = new int[profile.Length + 1];
 
         for (int i = 0; i < profile.Length; i++)
-            ia[i + 1] = ia[i]
-                        + profile[i]
-                            .Where(j => j >= i)
-                            .Count();
+            ia[i + 1] = ia[i] + profile[i].Count(j => j >= i);
 
         ja = new int[ia[^1]];
 

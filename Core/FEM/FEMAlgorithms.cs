@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Core.FiniteElements.AlgorithmsForFE;
-using Core.FiniteElements.Interfaces;
 
 namespace Core.FEM;
 
@@ -109,7 +108,7 @@ public static class FEMAlgorithms
 
         foreach (var element in mesh.Elements)
         {
-            for (int edgei = 0; edgei < element.NumberOfEdges; edgei++)
+            for (int edgei = 0; edgei < element.NumberOfEdges; edgei++) 
             {
                 var edge = element.GlobalEdge(edgei);
                 var dofOnEdge = element.DofOnEdge(edgei);

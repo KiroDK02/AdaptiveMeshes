@@ -96,7 +96,7 @@ public class SegmentFiniteElementHierarchical : BaseSegmentFiniteElement, ICalcu
         return localF;
     }
 
-    private PardisoSLAE BuildSlae(Vector2D[] vertexCoords, Func<Vector2D, double> ug)
+    private SparseSLAE BuildSlae(Vector2D[] vertexCoords, Func<Vector2D, double> ug)
     {
         var lengthBound = vertexCoords[VertexNumbers[0]].Distance(vertexCoords[VertexNumbers[1]]);
         var nodes = MasterElement.QuadratureNodes;
@@ -156,7 +156,7 @@ public class SegmentFiniteElementHierarchical : BaseSegmentFiniteElement, ICalcu
                 profile[i].Add(j);
         }
         
-        var slae = new PardisoSLAE(new PardisoMatrix(profile, Quasar.Native.PardisoMatrixType.SymmetricIndefinite));
+        var slae = new SparseSLAE(new CSparseMatrix(profile));
 
         slae.Matrix.AddLocal(temp, M);
         slae.AddLocalRightPart(temp, b);
@@ -166,9 +166,9 @@ public class SegmentFiniteElementHierarchical : BaseSegmentFiniteElement, ICalcu
         double LocalUg(double t) => GetCoefAtLocalCoords(vertexCoords, ug, t);
     }
 
-    private static double[] SolveSlae(PardisoSLAE slae)
+    private static double[] SolveSlae(SparseSLAE slae)
     {
-        using PardisoSLAESolver solver = new(slae);
+        using CSparseSLAESolver solver = new(slae);
         solver.Prepare();
         return solver.Solve();
     }

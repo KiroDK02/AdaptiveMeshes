@@ -17,7 +17,7 @@ public class EllipticalProblem : IProblem
     public ISolution? Solution { get; set; }
     public IFiniteElementMesh Mesh { get; }
 
-    private PardisoSLAE? _slae;
+    private SparseSLAE? _slae;
  
     public EllipticalProblem(IDictionary<string, IMaterial> materials, IFiniteElementMesh mesh)
     {
@@ -28,10 +28,9 @@ public class EllipticalProblem : IProblem
     public void Prepare()
     {
         FEMAlgorithms.EnumerateMeshDofs(Mesh);
-        _slae = new PardisoSLAE(
-            new PardisoMatrix(
-                FEMAlgorithms.BuildPortraitFirstStep(Mesh),
-                Quasar.Native.PardisoMatrixType.SymmetricIndefinite
+        _slae = new SparseSLAE(
+            new CSparseMatrix(
+                FEMAlgorithms.BuildPortraitFirstStep(Mesh)
             )
         );
     }
@@ -97,7 +96,7 @@ public class EllipticalProblem : IProblem
         
         Solution = new SolutionStationaryProblem(Mesh);
         
-        using (var slaeSolver = new PardisoSLAESolver(_slae!))
+        using (var slaeSolver = new CSparseSLAESolver(_slae!))
         {
             slaeSolver.Prepare();
             Solution.SolutionVector = slaeSolver.Solve();

@@ -67,7 +67,7 @@ public sealed class TriangleFiniteElementHierarchical : BaseTriangularFiniteElem
 
             for (int n = 0; n < Order - 1; n++)
             {
-                var dof = Dofs[3 + edgei + 3 * n];
+                var dof = Dofs[EdgeLocalNumOffset + edgei + 3 * n];
                 
                 if (dof != NotSet)
                     yield return (mid, dof);

@@ -3,12 +3,12 @@ using Core.Matrices;
 
 namespace Core.SLAE;
 
-public class PardisoSLAE : ISLAE
+public class SparseSLAE : ISLAE
 {
     public IMatrix Matrix { get; }
     public double[] RightPart { get; }
 
-    public PardisoSLAE(IMatrix matrix)
+    public SparseSLAE(IMatrix matrix)
     {
         Matrix = matrix;
         RightPart = new double[Matrix.N];
